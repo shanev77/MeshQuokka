@@ -1,6 +1,6 @@
 # MeshQuokka
 
-![MeshQuokka logo](assets/packetdeck-logo.svg)
+![MeshQuokka — Data Packet Radio on the MESHCORE network](assets/MeshQuokka-Banner.svg)
 
 **Data Packet Radio on the MESHCORE network.**
 
