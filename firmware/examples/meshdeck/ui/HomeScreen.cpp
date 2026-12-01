@@ -11,7 +11,7 @@ static const AppDef APPS[] = {
   { "Heard",     SCR_LASTHEARD, C_YELLOW, 'H', false },
   { "Repeaters", SCR_REPEATERS, C_ORANGE, 'R', false },
   { "Map",       SCR_MAP,       C_CYAN,   'M', false },
-  { "NewMaps",   SCR_NEWMAPS,   C_GREEN,  'N', false },   // OSM multi-layer vector
+  { "Alerts",    SCR_NOTIFICATIONS, C_GREEN, 'A', false },   // persistent notification history
   { "Radio",     SCR_DIAG,      C_GREEN,  'i', false },   // diagnostics
   { "Trace",     SCR_TRACE,     C_PURPLE, 'T', false },
   { "GPS",       SCR_GPS,       C_PINK,   'G', false },
@@ -150,8 +150,7 @@ void HomeScreen::draw() {
     c.write(APPS[i].glyph);
     c.setTextSize(1);
     c.setTextColor(sel ? C_FG : C_FG_DIM);
-    c.setCursor(gx + 28, gy + 9);
-    c.print(APPS[i].label);
+    c.setCursor(gx + 28, gy + 9);c.print(APPS[i].label);
     // unread badge on chat
     if (APPS[i].scr == SCR_CHAT) {
       int u = ui.store.totalUnread();

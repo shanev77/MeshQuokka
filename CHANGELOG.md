@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0_261201e - persistent notifications
+
+* Replaced Home NewMaps with Alerts.
+* Added latest-100 persistent timestamped alert history, scrolling, full details and confirmed clearing.
+* Kept radio/GPS behaviour and regular maps unchanged.
+* Updated manual and release packaging.
+
+
 ## 0.1.0_261114g - diagnostics, SD archives and About
 
 * Added receiver-reported GGA/RMC/GSV diagnostics and extended NMEA buffer.

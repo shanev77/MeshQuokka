@@ -74,7 +74,7 @@ Back normally closes the current editor, picker or submenu before leaving the sc
 | Trackball roll | Move a selection, scroll content or pan a map, depending on the screen. |
 | Short centre click / Enter | Select, open or commit. In chat, Enter sends composed text. |
 | Hold centre / < Back | Leave a screen or close its current submenu. |
-| Touch | Tap items; drag lists/maps. NewMaps also supports pinch and long-touch inspection. |
+| Touch | Tap items; drag lists/maps. |
 | Backspace/Delete | Delete a character. With an empty editor or filter, some screens use it to go back. Use < Back if unsure. |
 | Number/symbol layer | Alt+C toggles the software layer on supported keyboard output. In Settings/Wi-Fi editors, roll up for numbers/symbols and down for letters. Look for the 123 indication. |
 | Escape / backtick | Fallback Back keys only when a screen has not consumed them. They are not universal text-editor shortcuts. |
@@ -91,7 +91,7 @@ The display font is printable ASCII. Unsupported Unicode can be replaced or disp
 | Heard | Recent received stations, signal information and saving contacts. |
 | Repeaters | Repeater and room-server contacts, login and remote console. |
 | Map | Downloadable street tiles, SD cache, outline fallback and node positions. |
-| NewMaps | More detailed OSM-derived .mdv vector packs. |
+| Alerts | Timestamped history of the latest 100 alerts, retained after restart. |
 | Radio | Radio profile, packet activity, memory and storage diagnostics. |
 | Trace | Trace a selected contact with a known path. |
 | GPS | Enable, link/fix diagnostics and position-sharing control. |
@@ -390,7 +390,7 @@ Touch the C, - and + buttons to centre or zoom. The trackball and drag pan the v
 
 Only the current viewport is requested, with one network transfer at a time. The cache is /meshdeck-maps/streets/; files use zoom_x_y.png names. Six decoded 256x256 RGB565 tiles live in PSRAM. Cache files are retained indefinitely; there is no automatic SD eviction. The card stays mounted to preserve open transfer files; power down before card removal and restart after reinserting it. Internet downloads use HTTPS, an identifying MeshQuokka User-Agent and certificate validation. TLS memory is allocated in PSRAM before network tasks start. The bounded response is buffered in PSRAM and the HTTPS connection is closed before its data is queued for SD writes. A guarded TLS client prevents repeated cleanup from closing an unrelated filesystem descriptor. A failed request backs off for 60 seconds.
 
-OpenStreetMap contributors are credited visibly on the map. The public tile service permits interactive viewing and caching but not bulk offline-region downloads. For larger offline regions, use the separate NewMaps .mdv workflow or a service explicitly allowing offline packs. See https://operations.osmfoundation.org/policies/tiles/ and https://www.openstreetmap.org/copyright . Requested tile areas are disclosed to the map provider.
+OpenStreetMap contributors are credited visibly on the map. The public tile service permits interactive viewing and caching but not bulk offline-region downloads. For larger offline regions, use a service explicitly allowing offline packs. See https://operations.osmfoundation.org/policies/tiles/ and https://www.openstreetmap.org/copyright . Requested tile areas are disclosed to the map provider.
 
 Advanced users can put an HTTPS XYZ template in /meshdeck-maps/streets/source.txt using {z}, {x}, {y}, then restart. The provider must supply non-interlaced 256px PNG tiles, have a trusted CA, and permit this use. Change attribution in source if required by that provider. Move the previous provider's cached PNGs off the card before switching. This is not an API-key registration service.
 
@@ -412,28 +412,32 @@ Use a compatible FAT32 microSD card. Create **/meshdeck-maps/** and copy .mdm fi
 
 Bundled files include **auw.mdm** for Australia West, including Perth, and **aue.mdm** for Australia East. The catalogue has no single au.mdm file. Classic maps load at most four packs. Keep only the desired classic packs in the directory to avoid relying on filesystem enumeration order.
 
-These packs use public-domain Natural Earth data and are intentionally coarse. A small file or missing local street does not necessarily mean the download failed. For richer vector detail, see NewMaps.
+These packs use public-domain Natural Earth data and are intentionally coarse. A small file or missing local street does not necessarily mean the download failed. For street detail, use the street tiles in Map.
 
-# 18. NewMaps and detailed vector packs
+# 18. Notifications
 
-NewMaps displays separately generated **.mdv** packs containing OSM-derived layers such as roads, trails, rail, water, land use and optional buildings. It is a separate renderer from the classic .mdm Map screen. The firmware supports legacy MDV1 and tiled multi-level MDV2, with up to 16 region packs and three level-of-detail records in the format.
+The Home screen's third tile on the left is now **Alerts** (A), replacing NewMaps. The regular Map screen and its street tiles are unchanged.
 
-Copy compatible .mdv files to **/meshdeck-maps/**. Reload/restart as needed to detect newly copied packs. If the screen says No NewMaps pack on SD, a classic .mdm file is not a substitute for a .mdv pack.
+Notifications keeps the latest **100** alert events, newest first. Incoming private, room and channel messages, newly discovered nodes/repeaters/rooms, locally sent chat messages, send failures, SOS alerts and incoming/connected voice calls are recorded. Ordinary button clicks, repeated adverts from known nodes and diagnostic sound previews are not notification events.
+
+Logging continues while another screen is open or the display is asleep. Muting sounds does not disable the history. Opening or clearing this list does not change chat unread counts or remove messages or contacts. Events from before this firmware update cannot be recovered.
 
 | Control | Action |
 |---|---|
-| Trackball / touch drag | Pan. |
-| +, =, Q or O | Zoom in; bracket aliases are also supported. |
-| -, _, A or I | Zoom out. |
-| Centre click | Zoom in, or close the current inspection panel. |
-| C | Re-centre on own position when available; otherwise use the first pack's centre. |
-| 0 / 9 | Jump to the widest / tightest configured zoom level. |
-| Pinch | Step zoom in/out. |
-| Long touch | Inspect a nearby feature; tap/Back closes the details. |
+| Trackball up/down, touch drag, Up/Down buttons | Scroll the notification list or long detail text. |
+| Tap an entry, centre click, Enter or View | Open the complete stored notification text. |
+| Back or List in detail view | Return to the list. Back from the list returns Home. |
+| Clear or C | Ask to clear all notification history. |
+| Clear all or Y in confirmation | Delete notification history only. |
+| Cancel, N or Back in confirmation | Keep the history. |
 
-Labels and layers change with zoom to limit rendering work. A road, building or place absent from a particular view can be outside the pack, filtered at that level of detail or absent from the source data. No turn-by-turn navigation or route calculation is provided.
+Each entry shows the local date and time when MeshQuokka recorded the event. The timezone follows Settings. If the clock was not set, the event shows its uptime instead; old entries are not assigned invented dates later. Detail text is bounded to 255 bytes and uses the device's ASCII font.
 
-The source includes **vendor/meshdeck/tools/gen_newmap.py**. Run it with --help before generating a pack; it supports a bounding box and local PBF/GeoJSON inputs as well as its other acquisition options. PBF processing needs its optional dependencies. Pack generation is a desktop developer workflow, not the promised on-device radius planner. Preserve OpenStreetMap attribution and applicable ODbL obligations for derived data. Do not bulk-prefetch the public OSM raster tile server.
+## Retention and storage
+
+History survives restarts in internal flash; an SD card is not required. At 100 entries, a new event replaces the oldest. The separate file **/meshquokka_notifications.v1** contains up to 100 fixed 340-byte records with checksums. The working buffer uses approximately 34 KB of PSRAM. Corrupt records are skipped when loading.
+
+Writes are deferred by two seconds, then limited to one pending record per 500 ms. A sudden loss of power can lose the newest pending entries. Allow several seconds after a normal alert before switching off; a large burst takes longer to finish saving. A flash-write error is shown as a save-pending warning and retried. Clearing the list removes this file, without changing radio identity, settings, chat history or contacts.
 
 # 19. Downloading and maintaining maps
 
@@ -454,7 +458,7 @@ The network worker receives bounded chunks and never directly accesses SPI, SD, 
 | Connect WiFi first | Return to WiFi, connect and reopen the downloader. |
 | Cannot fetch index / transfer failed | Check internet, DNS, clock, TLS trust and SD mount; reopen/retry. Do not disable certificate verification. |
 | SD full / write failed | Preserve existing files, free space on a computer, check the card and retry. |
-| Download complete but map unchanged | Reload SD map packs and confirm the file format matches Map versus NewMaps. |
+| Download complete but map unchanged | Reload SD map packs and confirm that the downloaded classic pack uses the .mdm format. |
 | Interrupted transfer | Reopen and retry the same region. Retain the .part and .etag pair if a resumable transfer is desired. |
 
 Region deletion has no dedicated UI in g. Power down or stop card use, manage files on a computer, reinsert and reload. Avoid removing the card during writes. Street maps support viewport-based pan/zoom downloads and caching. Bulk area/radius downloads, an exact pre-download planner and a cache-management UI are not implemented.
@@ -550,7 +554,7 @@ Archives are stored under **/meshcore/archives/**. A filename such as **messages
 | SD path | Contents |
 |---|---|
 | /meshdeck-maps/*.mdm | Classic offline coastline/place packs. |
-| /meshdeck-maps/*.mdv | Detailed NewMaps vector packs. |
+| /meshquokka_notifications.v1 (internal flash) | Persistent notification history; separate from SD files. |
 | /meshdeck-maps/streets/*.png | Cached street tiles, loaded for visible map areas. |
 | /meshcore/archives/messages-*.jsonl | Completed message snapshots readable on a computer. |
 | /meshcore/archives/*.part | Incomplete/interrupted archive; not a completed export. |
@@ -765,7 +769,7 @@ Root LICENSE covers the enhanced contributions under MIT. Preserve the separate 
 | No nodes or messages | Match frequency/SF/BW/CR with a known working peer; inspect Radio packet count. Send an advert, then wait. Check antenna and peer availability. |
 | Message timeout | Recheck route/peer/settings and channel key where applicable. An app connection does not prove an RF path. |
 | Wrong map position | Confirm valid own GPS or correct manual signed coordinates. Check whether the displayed location is only the viewport centre or a stale remote advert. |
-| No map pack | Match .mdm to Map and .mdv to NewMaps; check /meshdeck-maps and reload. |
+| No map pack | For classic packs, check .mdm files in /meshdeck-maps and reload. Street tiles need WiFi for uncached areas. |
 | No COM port / busy port | Use a data cable, close monitors, check Device Manager and enter ROM download mode if necessary. Never run two serial clients together. |
 | Storage error | Preserve flash. Do not format/erase to bypass it; inspect the backup and partition compatibility. |
 | Reset under load | Capture reset/crash output, active services and heap readings. Check power, then reproduce with fewer services. |

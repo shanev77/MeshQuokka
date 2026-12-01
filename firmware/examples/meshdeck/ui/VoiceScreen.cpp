@@ -1616,6 +1616,7 @@ void VoiceScreen::handleCallControl(UITask& ui, uint8_t ctrl,
     snprintf(_status, sizeof(_status), "Incoming: %s", g_incoming_name);
     if (!ui.hw.isDisplayOn()) ui.hw.displayOn();
     ui.hw.kickActivity();
+    ui.addNotification("Incoming voice call",g_incoming_name);
     ui.hw.beep(1400, 80);
     // Stay on current screen - UITask draws global Accept/Decline overlay
     ui.requestDraw();
@@ -1638,6 +1639,7 @@ void VoiceScreen::handleCallControl(UITask& ui, uint8_t ctrl,
         g_has_target = true;
       }
       onConnectedMedia();
+      ui.addNotification("Voice call connected",from_name?from_name:"Peer accepted the call");
       ui.hw.beep(1800, 40);
       strcpy(_status, "Listening - ENTER to talk");
       ui.requestDraw();

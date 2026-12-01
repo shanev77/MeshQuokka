@@ -1,3 +1,7 @@
+# MeshQuokka
+
+![MeshQuokka logo](assets/packetdeck-logo.svg)
+
 **Data Packet Radio on the MESHCORE network.**
 
 For LilyGO T-Deck Plus.
@@ -6,8 +10,8 @@ For LilyGO T-Deck Plus.
 source and binaries, based on MeshCore plus the MIT-licensed MeshDeck local UI.
 No browser application or simulator substitutes for the firmware.
 
-
-Target: LilyGO T-Deck Plus. ESP32-S3 revision v0.2, 40 MHz crystal, 16 MB quad
+Target: user-confirmed 915 MHz LilyGO T-Deck Plus. USB interrogation on
+14 November 2026 identified ESP32-S3 revision v0.2, 40 MHz crystal, 16 MB quad
 flash. Runtime health reports show PSRAM in use; the home/setup screen and trackball
 were confirmed by the user. Onboard GPS module revision remains unverified.
 See `tests/SOFTWARE_RESULTS.md` and `tests/HARDWARE_ACCEPTANCE.md` for evidence.
@@ -87,7 +91,7 @@ or encrypted NVS. UI passwords are masked and are excluded from diagnostics,
 but physical flash access can recover stored credentials. Do not represent
 this firmware as providing hardware-backed key protection.
 
-## Current release: 0.1.0_261116c
+## Current release: 0.1.0_261201e
 
 GPS positioning is confirmed outdoors and in live USB diagnostics. Home uses
 an enlarged blue MeshQuokka title; the copyright remains in About.
@@ -107,3 +111,7 @@ The complete updated PDF is `docs/MeshQuokka-User-Manual.pdf`. Private backups,
 serial logs, device credentials and build caches are excluded from source bundles.
 
 Version x adds a discovery ding for new nodes, including while the screen sleeps. It honors Sound/Volume and queues speaker playback off the radio/UI loop. Both screen-on and screen-asleep previews are user-confirmed.
+
+### Notifications update
+
+Home > Alerts replaces NewMaps with the latest 100 timestamped alerts, persistent across restarts. Scroll, open full details or clear the list. Regular Map, messaging, radio, GPS and existing sound preferences retain their behaviour. See docs/RELEASE-NOTES-0.1.0_261201e.md.

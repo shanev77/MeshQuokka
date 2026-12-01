@@ -1,3 +1,5 @@
+#include "NotificationsScreen.h"
+#include <SPIFFS.h>
 #include "BatteryGauge.h"
 #include "AllScreens.h"
 #include "../MyMesh.h"
@@ -77,6 +79,13 @@ void TerminalScreen::execCommand(const char* line_in) {
     ui.termLog(C_TERM_SYS, "freq <MHz> | sf <7-12> | bw <kHz> | cr <5-8> | power <dBm>");
     ui.termLog(C_TERM_SYS, "name <newname> | time <epoch> | clear | reboot");
     ui.termLog(C_TERM_SYS, "rfcheck | rfclear | rxrecover <0|4> | rfswitch <0|1>");
+  } else if (strcmp(line, "notifications") == 0) {
+    ui.go(SCR_NOTIFICATIONS);
+  } else if (strcmp(line, "notifytest") == 0) {
+    bool ram=NotificationStore::selfTest();
+    bool disk=NotificationStore::persistenceTest(SPIFFS);
+    NotificationsScreen screen(ui);screen.enter();bool back=!screen.nav(NAV_BACK);
+    ui.termLog(C_TERM_SYS,"Notifications RAM=%s persistence=%s Back=%s",ram?"PASS":"FAIL",disk?"PASS":"FAIL",back?"PASS":"FAIL");
   } else if (strcmp(line, "battery") == 0) {
     int mv=ui.getBattMilliVolts();
     ui.termLog(C_TERM_SYS,"Supply %dmV %s percent=%d",mv,batteryRailExternal(mv)?"USB (cell unknown)":"battery estimate",batteryPercentFromMv(mv));

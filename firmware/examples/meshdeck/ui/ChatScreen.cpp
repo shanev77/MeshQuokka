@@ -1111,6 +1111,7 @@ void ChatScreen::sendCompose() {
   if (t->kind == TK_CHANNEL) ok = ui.sendChannel(t->channel_idx, _compose);
   else ok = ui.sendDM(t->pub_prefix, _compose);
   if (ok) {
+    ui.addNotification("Message sent",_compose);
     _clen = 0;
     _compose[0] = 0;
     _scroll = 0;

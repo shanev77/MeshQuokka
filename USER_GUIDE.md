@@ -1,6 +1,6 @@
 # MeshQuokka quick start
 
-Version 0.1.0_261116c - LilyGO T-Deck Plus 915 MHz.
+Version 0.1.0_261201e - LilyGO T-Deck Plus 915 MHz.
 
 The complete current operating and technical reference is
 [the PDF manual](docs/MeshQuokka-User-Manual.pdf), with editable source in
@@ -29,3 +29,7 @@ addition is enabled on the tested device. Sparse network reception is still
 under investigation; do not interpret a listening indicator as proof of range
 or complete network discovery. The manual distinguishes confirmed functions
 from outstanding interoperability and endurance tests.
+
+## Alerts
+
+The Home Alerts button (coloured A) replaces NewMaps. Open it to browse the latest 100 timestamped notifications, select full details, or clear the history with confirmation. Saved history survives restart. See chapter 18 of the PDF manual. Regular street maps remain under Map.

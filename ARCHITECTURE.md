@@ -55,3 +55,7 @@ transport. Do not substitute a serial text protocol or change crypto.
 
 PSRAM capacity is not evidence that DMA buffers or BLE stacks fit internal RAM.
 Compilation alone does not close performance or hardware acceptance gates.
+
+## Notification history
+
+NotificationStore uses a 100-record PSRAM ring with individually checksummed records in /meshquokka_notifications.v1 on SPIFFS. Existing UI alert hooks add events; deferred writes run in the main UI loop. NotificationsScreen provides scrolling, stable detail snapshots and confirmed clearing. The Home Alerts tile uses this screen. MeshCore packet handling and radio configuration are unchanged.

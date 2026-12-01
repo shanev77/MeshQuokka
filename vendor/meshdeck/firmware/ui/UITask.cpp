@@ -4,6 +4,7 @@
 #include "../MyMesh.h"
 #include "../RadioPolicy.h"
 #include "AllScreens.h"
+#include "NotificationsScreen.h"
 #include "DeviceScreens.h"
 #include <helpers/TxtDataHelpers.h>
 #include <helpers/AdvertDataHelpers.h>
@@ -325,6 +326,7 @@ void UITask::begin(MyMesh* m, SensorManager* s, NodePrefs* p) {
   if (_wifi_want && _wifi_ssid[0]) { WiFi.mode(WIFI_STA); WiFi.begin(_wifi_ssid, _wifi_pass); }
 
   store.begin();
+  notifications.begin(&SPIFFS);
   loadRoomCreds();
   // Auto-login saved rooms a few seconds after boot (mesh + paths settle)
   if (_room_cred_n > 0) _auto_login_at = millis() + 8000;
@@ -335,6 +337,7 @@ void UITask::begin(MyMesh* m, SensorManager* s, NodePrefs* p) {
   _screens[SCR_CONTACTS]  = new ContactsScreen(*this);
   _screens[SCR_MAP]       = new MapScreen(*this);
   _screens[SCR_NEWMAPS]   = new NewMapsScreen(*this);
+  _screens[SCR_NOTIFICATIONS] = new NotificationsScreen(*this);
   _screens[SCR_LASTHEARD] = new LastHeardScreen(*this);
   _screens[SCR_REPEATERS] = new RepeatersScreen(*this);
   _screens[SCR_TRACE]     = new TraceScreen(*this);
@@ -976,6 +979,11 @@ void UITask::openQR(const char* url) {
 
 // ---------------------------------------------------------------- hooks
 
+void UITask::addNotification(const char* title,const char* text) {
+  notifications.add(epochNow(),title,text);
+  _dirty=true;
+}
+
 void UITask::notify(UIEventType t) {
   _dirty = true;
 }
@@ -1251,6 +1259,8 @@ void UITask::onContactMsg(const ContactInfo& from, const char* text, uint32_t se
   else
     snprintf(buf, sizeof(buf), "%s: %.24s", sender_clean, body_clean);
   if (_cur != SCR_CHAT) toast(buf, C_GREEN);
+  char noticeTitle[64];snprintf(noticeTitle,sizeof(noticeTitle),"%s: %s",from.type==ADV_TYPE_ROOM?"Room message":"Message",from.name);
+  addNotification(noticeTitle,text);
   hw.chimeMessage();
   if (!hw.isDisplayOn()) hw.displayOn();
   hw.kickActivity();
@@ -1334,6 +1344,8 @@ void UITask::onChannelMsg(uint8_t channel_idx, const char* channel_name, const c
   char buf[48];
   snprintf(buf, sizeof(buf), "#%s %.20s", channel_name, text);
   if (_cur != SCR_CHAT || !static_cast<ChatScreen*>(_screens[SCR_CHAT])->showsLatest(t)) toast(buf, C_ACCENT);
+  char noticeTitle[64];snprintf(noticeTitle,sizeof(noticeTitle),"Channel: %s",channel_name);
+  addNotification(noticeTitle,text);
   hw.chimeMessage();
   if (!hw.isDisplayOn()) hw.displayOn();
   hw.kickActivity();
@@ -1383,6 +1395,10 @@ void UITask::onAdvertSeen(const ContactInfo& contact, bool is_new, uint8_t path_
           contact.type == ADV_TYPE_ROOM ? "room" : "chat",
           is_new ? ", new" : "");
   if (firstDiscovery) {
+    char title[64],detail[160];
+    snprintf(title,sizeof(title),"New %s: %s",contact.type==ADV_TYPE_REPEATER?"repeater":contact.type==ADV_TYPE_ROOM?"room":"node",contact.name);
+    snprintf(detail,sizeof(detail),"Discovered %s. Hops: %u. RSSI: %d dBm. SNR: %.1f dB.",contact.name,e->hops,e->rssi,e->snr4/4.0f);
+    addNotification(title,detail);
     hw.chimeDiscovery();
     char buf[48];
     snprintf(buf, sizeof(buf), "New node: %s", contact.name);
@@ -1484,6 +1500,7 @@ bool UITask::sendDM(const uint8_t* pub_prefix, const char* text) {
   int res = mesh->sendMessage(*c, epochNow(), 0, text, expected_ack, est_timeout);
   if (res == MSG_SEND_FAILED) {
     toast("Send failed", C_RED);
+    addNotification("Send failed",text);
     hw.chimeError();
     return false;
   }
@@ -1503,6 +1520,7 @@ bool UITask::sendChannel(uint8_t channel_idx, const char* text) {
   if (!mesh->getChannel(channel_idx, ch)) { toast("No such channel", C_RED); return false; }
   if (!mesh->sendGroupMessage(epochNow(), ch.channel, prefs->node_name, text, strlen(text))) {
     toast("Send failed", C_RED);
+    addNotification("Send failed",text);
     hw.chimeError();
     return false;
   }
@@ -1789,6 +1807,7 @@ void UITask::loop() {
     termLog(archive.succeeded()?C_TERM_SYS:C_TERM_ERR,"%s: %s",archive.status(),archive.path());
   }
   store.loop();
+  notifications.loop();
   if (_web) _web->handleClient();          // remote screen web server
 
   // noise floor sampling (4x/sec)
@@ -2216,11 +2235,13 @@ void UITask::toggleSOS() {
     double lat, lon;
     if (!ownPos(lat, lon)) {
       toast("Set a location first (GPS or manual)", C_YELLOW);
+      addNotification("SOS unavailable","Set a location first (GPS or manual).");
       hw.chimeError();
       _dirty = true;
       return;
     }
     _sos_active = true;
+    addNotification("SOS activated","SOS emergency broadcasting activated.");
     hw.chimeError();
     _sos_last = 0;          // force an immediate first broadcast
     sendSOSNow();

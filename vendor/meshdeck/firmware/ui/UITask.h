@@ -7,6 +7,7 @@
 #include "../AbstractUITask.h"
 #include "DeckHW.h"
 #include "MessageStore.h"
+#include "NotificationStore.h"
 #include "SDMap.h"
 #include "NewMap.h"
 #include "MapTransfer.h"
@@ -22,7 +23,7 @@ class WebServer;   // ESP32 web server (remote screen), included only in WebScre
 enum ScreenId : uint8_t {
   SCR_HOME = 0, SCR_CHAT, SCR_CONTACTS, SCR_MAP, SCR_NEWMAPS, SCR_LASTHEARD, SCR_REPEATERS,
   SCR_TRACE, SCR_NOISE, SCR_TERMINAL, SCR_SETTINGS, SCR_QR,
-  SCR_ONBOARD, SCR_DIAG, SCR_SOS, SCR_MAPDL, SCR_WIFI, SCR_CHANNELS, SCR_VOICE, SCR_GPS, SCR_BLE, SCR_ABOUT, SCR_COUNT
+  SCR_ONBOARD, SCR_DIAG, SCR_SOS, SCR_MAPDL, SCR_WIFI, SCR_CHANNELS, SCR_VOICE, SCR_GPS, SCR_BLE, SCR_ABOUT, SCR_NOTIFICATIONS, SCR_COUNT
 };
 
 class Screen {
@@ -158,6 +159,8 @@ public:
   void selectSavedWifi();
   void forgetWifi();
   MessageStore store;
+  NotificationStore notifications;
+  void addNotification(const char* title,const char* text);
   SDMaps sdmaps;               // classic high-detail coastline packs (.mdm)
   NewMaps newmaps;             // NewMaps multi-layer OSM packs (.mdv)
   void reloadSDMaps();         // rescan the card (Settings action)
