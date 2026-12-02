@@ -124,3 +124,8 @@ Chat / Contacts / Repeaters; Map / Alerts / GPS; Radio / WiFi / Bluetooth;
 Settings / Terminal / About. Discover and Heard are inside Contacts; Trace route
 is in each contact's action menu. Chat actions > Manage channels retains channel
 management, alongside the existing left/right conversation switching.
+
+
+
+https://www.shanescorner.au
+https://www.shanescorner.au/meshquokka.html
