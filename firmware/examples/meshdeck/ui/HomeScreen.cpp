@@ -5,31 +5,29 @@
 
 struct AppDef { const char* label; ScreenId scr; uint16_t color; char glyph; bool disc; };
 static const AppDef APPS[] = {
-  { "Chat",      SCR_CHAT,      C_ACCENT, 'C', false },
-  { "Contacts",  SCR_CONTACTS,  C_GREEN,  '@', false },
-  { "Discover",  SCR_LASTHEARD, C_CYAN,   '*', true  },   // advert + jump to Heard
-  { "Heard",     SCR_LASTHEARD, C_YELLOW, 'H', false },
+  { "Chat", SCR_CHAT, C_ACCENT, 'C', false },
+  { "Contacts", SCR_CONTACTS, C_GREEN, '@', false },
   { "Repeaters", SCR_REPEATERS, C_ORANGE, 'R', false },
-  { "Map",       SCR_MAP,       C_CYAN,   'M', false },
-  { "Alerts",    SCR_NOTIFICATIONS, C_GREEN, 'A', false },   // persistent notification history
-  { "Radio",     SCR_DIAG,      C_GREEN,  'i', false },   // diagnostics
-  { "Trace",     SCR_TRACE,     C_PURPLE, 'T', false },
-  { "GPS",       SCR_GPS,       C_PINK,   'G', false },
-  { "Terminal",  SCR_TERMINAL,  C_FG,     '>', false },
-  { "Bluetooth", SCR_BLE,       C_CYAN,   'B', false },
-  { "Settings",  SCR_SETTINGS,  C_FG_DIM, 'S', false },
-  { "WiFi",      SCR_WIFI,      C_ACCENT, 'W', false },
-  { "Channels",  SCR_CHANNELS,  C_ORANGE, '#', false },
+  { "Map", SCR_MAP, C_CYAN, 'M', false },
+  { "Alerts", SCR_NOTIFICATIONS, C_GREEN, 'A', false },
+  { "GPS", SCR_GPS, C_PINK, 'G', false },
+  { "Radio", SCR_DIAG, C_GREEN, 'i', false },
+  { "WiFi", SCR_WIFI, C_ACCENT, 'W', false },
+  { "Bluetooth", SCR_BLE, C_CYAN, 'B', false },
+  { "Settings", SCR_SETTINGS, C_FG_DIM, 'S', false },
+  { "Terminal", SCR_TERMINAL, C_FG, '>', false },
+  { "About", SCR_ABOUT, C_CYAN, '?', false },
 };
 #define N_APPS ((int)(sizeof(APPS) / sizeof(APPS[0])))
+static_assert(N_APPS == 12, "Home requires exactly twelve apps");
 
-// grid layout: 5 rows x 3 cols (15 cells; N_APPS must fit)
+// grid layout: 4 rows x 3 cols (12 cells; N_APPS must fit)
 // GRID_Y0 must sit below GPS/WiFi line (baseline ~86 + 8px font ~ 94)
 #define GRID_X0   14
 #define GRID_Y0   100
-#define GRID_ROWS 5
+#define GRID_ROWS 4
 #define CELL_W    100
-#define CELL_H    27   // 100 + 5*27 = 235 < 240
+#define CELL_H    34   // 100 + 4*34 = 236 < 240
 
 // open an app tile: Discover sends a flood advert first, everything else just navigates
 static void openApp(UITask& ui, int i) {
@@ -47,8 +45,6 @@ void HomeScreen::draw() {
   c.setTextSize(2); c.setTextColor(C_ACCENT);
   c.setCursor((SCREEN_W - 10 * 12) / 2, 3); c.print("MeshQuokka");
   c.setTextSize(1);
-  c.fillRoundRect(265,27,51,19,4,C_BG_RAISED);c.setTextColor(C_ACCENT);
-  c.setCursor(275,33);c.print("About");
 
   // Compact clock below the app title; retain space for date and node name.
   char clk[8];
@@ -134,7 +130,7 @@ void HomeScreen::draw() {
     c.setTextColor(wcol);   c.print(w);
   }
 
-  // app grid 5x3 - starts below GPS/WiFi status
+  // app grid 4x3 - starts below GPS/WiFi status
   for (int i = 0; i < N_APPS; i++) {
     int gx = GRID_X0 + (i % 3) * CELL_W;
     int gy = GRID_Y0 + (i / 3) * CELL_H;
@@ -142,15 +138,15 @@ void HomeScreen::draw() {
     const int tile_h = CELL_H - 4;
     c.fillRoundRect(gx, gy, CELL_W - 8, tile_h, 5, sel ? C_BG_RAISED : C_BG_ALT);
     if (sel) c.drawRoundRect(gx, gy, CELL_W - 8, tile_h, 5, APPS[i].color);
-    // glyph badge (slightly smaller so CELL_H=27 still looks balanced)
-    c.fillRoundRect(gx + 5, gy + 3, 18, 18, 4, APPS[i].color);
+    // Centre the original-size badge and label in the taller tile.
+    c.fillRoundRect(gx + 5, gy + (tile_h - 18)/2, 18, 18, 4, APPS[i].color);
     c.setTextSize(2);
     c.setTextColor(C_BG);
-    c.setCursor(gx + 8, gy + 5);
+    c.setCursor(gx + 8, gy + (tile_h - 18)/2 + 2);
     c.write(APPS[i].glyph);
     c.setTextSize(1);
     c.setTextColor(sel ? C_FG : C_FG_DIM);
-    c.setCursor(gx + 28, gy + 9);c.print(APPS[i].label);
+    c.setCursor(gx + 28, gy + (tile_h - 8)/2);c.print(APPS[i].label);
     // unread badge on chat
     if (APPS[i].scr == SCR_CHAT) {
       int u = ui.store.totalUnread();
@@ -190,8 +186,7 @@ bool HomeScreen::nav(NavEvent e) {
 
 bool HomeScreen::touch(const TouchEvent& e) {
   if (e.kind != TouchEvent::TAP) return false;
-  if(e.x>=262 && e.y>=24 && e.y<50){ui.go(SCR_ABOUT);return true;}
-  if (e.y < GRID_Y0) return true;
+  if (e.y < GRID_Y0 || e.x < GRID_X0) return true;
   int col = (e.x - GRID_X0) / CELL_W;
   int row = (e.y - GRID_Y0) / CELL_H;
   int idx = row * 3 + col;

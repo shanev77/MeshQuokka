@@ -7,7 +7,7 @@ void AboutScreen::draw() {
   auto& c=ui.cv();c.fillScreen(C_BG);ui.drawStatusBar("About");
   c.setTextSize(2);c.setTextColor(C_ACCENT);c.setCursor(12,32);c.print("MeshQuokka");
   drawMeshQuokkaLogo(c,218,30);
-  c.setTextSize(1);c.setTextColor(C_FG);c.setCursor(12,62);c.print("By S. van Ingen");
+  c.setTextSize(1);ui.contentFont();c.setTextColor(C_FG);c.setCursor(12,62);c.print("By S. van Ingen");
   c.setCursor(12,82);c.print("(C)2026 S. van Ingen");
   c.setCursor(12,104);c.print("Data Packet Radio");
   c.setCursor(12,122);c.print("on the MESHCORE network");
@@ -19,7 +19,7 @@ void AboutScreen::draw() {
 
 void GPSStatusScreen::draw() {
   auto& c=ui.cv();c.fillScreen(C_BG);ui.drawStatusBar("GPS receiver");
-  c.setTextSize(1);c.setTextColor(C_FG);c.setCursor(8,36);
+  c.setTextSize(1);ui.contentFont();c.setTextColor(C_FG);c.setCursor(8,36);
   auto* gps=ui.sensors?ui.sensors->getLocationProvider():nullptr;
   c.printf("Receiver: %s\n",ui.prefs->gps_enabled?"enabled":"disabled");
   bool stream=gps && gps->validSentences() && uint32_t(millis()-gps->lastSentenceMillis())<10000;
@@ -53,7 +53,7 @@ bool GPSStatusScreen::key(uint8_t k) {
 }
 void BLEStatusScreen::draw() {
   auto& c=ui.cv();c.fillScreen(C_BG);ui.drawStatusBar("MeshCore Bluetooth");
-  c.setTextSize(1);c.setTextColor(C_FG);c.setCursor(8,40);
+  c.setTextSize(1);ui.contentFont();c.setTextColor(C_FG);c.setCursor(8,40);
   c.printf("Service: %s",ui.isSerialEnabled()?"enabled":"disabled");
   c.setCursor(8,65);c.printf("Phone: %s",ui.hasConnection()?"connected":"disconnected");
   c.setCursor(8,90);c.printf("Name: %s%s",BLE_NAME_PREFIX,ui.prefs->node_name);

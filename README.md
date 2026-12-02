@@ -91,7 +91,7 @@ or encrypted NVS. UI passwords are masked and are excluded from diagnostics,
 but physical flash access can recover stored credentials. Do not represent
 this firmware as providing hardware-backed key protection.
 
-## Current release: 0.1.0_261201e
+## Current release: 0.1.0_261203a
 
 GPS positioning is confirmed outdoors and in live USB diagnostics. Home uses
 an enlarged blue MeshQuokka title; the copyright remains in About.
@@ -114,10 +114,13 @@ Version x adds a discovery ding for new nodes, including while the screen sleeps
 
 ### Notifications update
 
-Home > Alerts replaces NewMaps with the latest 100 timestamped alerts, persistent across restarts. Scroll, open full details or clear the list. Regular Map, messaging, radio, GPS and existing sound preferences retain their behaviour. See docs/RELEASE-NOTES-0.1.0_261201e.md.
+Home > Alerts replaces NewMaps with the latest 100 timestamped alerts, persistent across restarts. Scroll, open full details or clear the list. Regular Map, messaging, radio, GPS and existing sound preferences retain their behaviour. See docs/RELEASE-NOTES-0.1.0_261203a.md.
 
-MY HOMEPAGE
-https://www.shanescorner.au/
+## December 3 interface update
 
-MESHQUOKKA PAGE
-https://www.shanescorner.au/meshquokka.html
+Settings > Font size offers persistent Normal/Large content text (+2 px cell height).
+Home and button labels remain normal. Home is now a 3-column, 4-row grid:
+Chat / Contacts / Repeaters; Map / Alerts / GPS; Radio / WiFi / Bluetooth;
+Settings / Terminal / About. Discover and Heard are inside Contacts; Trace route
+is in each contact's action menu. Chat actions > Manage channels retains channel
+management, alongside the existing left/right conversation switching.

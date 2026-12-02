@@ -2,6 +2,7 @@
 #include <RTClib.h>
 #include <string.h>
 static void button(GFXcanvas16& c,int x,int y,int w,const char* text) {
+  setContentFont(c,false);
   c.fillRoundRect(x,y,w,20,4,C_ACCENT_DK);c.setTextColor(0xffff);
   c.setCursor(x+(w-strlen(text)*6)/2,y+6);c.print(text);
 }
@@ -26,7 +27,7 @@ void NotificationsScreen::move(int delta) {
   const auto* e=ui.notifications.at(_sel);_selected=e?e->sequence:0;
 }
 void NotificationsScreen::draw() {
-  auto& c=ui.cv();c.fillScreen(C_BG);ui.drawStatusBar("Notifications");c.setTextSize(1);
+  auto& c=ui.cv();c.fillScreen(C_BG);ui.drawStatusBar("Notifications");c.setTextSize(1);ui.contentFont();
   if(_confirm) {
     c.setTextColor(C_FG);c.setCursor(15,65);c.print("Clear all notification history?");
     c.setCursor(15,85);c.print("Chats and contacts will be kept.");
@@ -62,6 +63,7 @@ void NotificationsScreen::draw() {
   if(_sel<_top)_top=_sel;if(_sel>=_top+4)_top=_sel-3;
   c.setTextColor(C_FG_DIM);c.setCursor(8,32);c.printf("%d / 100 saved alerts",count);
   button(c,243,25,68,"Clear");
+  ui.contentFont();
   if(!count) {c.setCursor(16,95);c.print(ui.notifications.ready()?"No notifications yet.":"Notification memory unavailable.");c.setCursor(16,113);c.print("New messages and discoveries appear here.");}
   for(int row=0;row<4 && _top+row<count;row++) {
     int index=_top+row,y=52+row*37;const auto* e=ui.notifications.at(index);
@@ -69,7 +71,7 @@ void NotificationsScreen::draw() {
     c.setTextColor(0xffff);c.setCursor(9,y+3);c.printf("%.49s",e->title);
     char when[48];date(when,sizeof(when),*e);c.setTextColor(C_FG_DIM);c.setCursor(9,y+14);c.print(when);
     char preview[50];snprintf(preview,sizeof(preview),"%.49s",e->text);for(char* p=preview;*p;p++)if(*p=='\n')*p=' ';
-    c.setCursor(9,y+24);c.print(preview);
+    c.setCursor(9,y+25);c.print(preview);
   }
   c.setTextColor(ui.notifications.saveFailed()?C_RED:C_FG_DIM);c.setCursor(8,203);
   c.print(ui.notifications.saveFailed()?"Save pending: flash write failed":"Tap item / Enter: view   C: clear");

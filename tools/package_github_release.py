@@ -28,6 +28,7 @@ def main():
                  note='Choose ONE image. Merged full image can overwrite configuration; back up first.'), indent=2).encode()
     items['release-assets/MeshQuokka-User-Manual.pdf'] = (release/'MeshQuokka-User-Manual.pdf').read_bytes()
     items['release-assets/RELEASE-NOTES.md'] = (ROOT/f'docs/RELEASE-NOTES-{version}.md').read_bytes()
+    items['release-assets/Adafruit-GFX-LICENSE.txt'] = (ROOT/'docs/Adafruit-GFX-LICENSE.txt').read_bytes()
     items['VALIDATION.md'] = (ROOT/f'docs/VALIDATION-{version}.md').read_bytes()
     # Make the current PDF available inside the repository source too.
     (ROOT/'docs/MeshQuokka-User-Manual.pdf').write_bytes(items['release-assets/MeshQuokka-User-Manual.pdf'])
@@ -50,13 +51,13 @@ development build as a pre-release.
 
 Attach the main update.bin and full.bin files, PDF manual and SHA256SUMS.txt
 from release-assets/. The optional-gps9600 folder is a clearly labelled alternate
-hardware configuration; the main build is the one installed on Shane's T-Deck.
+hardware configuration; use the main build unless your hardware needs the alternate.
 GitHub automatically supplies source archives for the tagged commit.
 
 ## Firmware choice
 
 Existing compatible MeshQuokka: application-only *-update.bin at 0x10000.
-Do not erase flash. This is the update installed on the connected device.
+Do not erase flash. Check VALIDATION.md for device testing status.
 First installation/recovery: merged *-full.bin at 0x0. Back up first; it
 overwrites intervening configuration storage. Never use the merged image as
 an application-only OTA file. See the manual for flashing details.

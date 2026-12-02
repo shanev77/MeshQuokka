@@ -7,7 +7,7 @@
 #include <esp_heap_caps.h>
 extern RADIO_CLASS radio;
 
-#define T_LINE_H 11
+#define T_LINE_H (ui.largeText() ? 13 : 11)
 #define T_TOP (STATUS_H + 2)
 #define T_BOT (SCREEN_H - 18)
 #define T_VIS ((T_BOT - T_TOP) / T_LINE_H)
@@ -21,6 +21,7 @@ void TerminalScreen::draw() {
   c.fillScreen(C_BG);
   ui.drawStatusBar("Terminal");
   c.setTextSize(1);
+  ui.contentFont();
 
   int total = ui.termCount();
   int newest = total - 1 - _scroll;
@@ -29,9 +30,12 @@ void TerminalScreen::draw() {
     TermLine* l = ui.termLine(i);
     if (!l) break;
     c.setTextColor(l->color);
-    c.setCursor(2, y);
-    c.print(l->text);
-    y -= T_LINE_H;
+    const int cols=(SCREEN_W-4)/6;
+    int length=strlen(l->text), rows=length ? (length+cols-1)/cols : 1;
+    for(int row=rows-1; row>=0 && y>=T_TOP; --row) {
+      char part[54];snprintf(part,sizeof(part),"%.*s",cols,l->text+row*cols);
+      c.setCursor(2,y);c.print(part);y-=T_LINE_H;
+    }
   }
   if (_scroll > 0) {
     c.setTextColor(C_YELLOW);
@@ -365,7 +369,7 @@ bool TerminalScreen::key(uint8_t k) {
 bool TerminalScreen::nav(NavEvent e) {
   switch (e) {
     case NAV_UP:
-      if (_scroll < ui.termCount() - 1) _scroll += 3;
+      if (_scroll < ui.termCount() - 1) _scroll = min(_scroll + 3, ui.termCount() - 1);
       return true;
     case NAV_DOWN:
       _scroll -= 3;

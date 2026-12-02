@@ -97,7 +97,7 @@ void MapDownloadScreen::draw() {
   GFXcanvas16& c = ui.cv();
   c.fillScreen(C_BG);
   ui.drawStatusBar("Download maps");
-  c.setTextSize(1);
+  c.setTextSize(1);ui.contentFont();
 
   if (ui.transfer.busy() && !_indexPending) {
     c.setCursor(8,70);c.setTextColor(C_FG);c.print(ui.transfer.status());

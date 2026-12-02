@@ -1,3 +1,4 @@
+#include "ContentFont.h"
 #pragma once
 /*
  * MeshDeck UI orchestrator. Implements the AbstractUITask hook interface,
@@ -63,8 +64,11 @@ struct DeckSettings {
   int8_t  tz_offset;          // local time = UTC + tz_offset hours (-12..+14)
   uint8_t sos_disabled;       // 1 = hide/disable the SOS beacon tile
   uint8_t room_login_tries;   // auto-login attempts per room per boot (1..20, default 5)
-  uint8_t reserved[1];
+  uint8_t font_large;        // former reserved byte; 0 normal, 1 large
 };
+
+static_assert(sizeof(DeckSettings)==28, "Persisted settings ABI must remain 28 bytes");
+static_assert(offsetof(DeckSettings,font_large)==27, "Font size must use the reserved byte");
 
 // ---- last heard ----
 #define HEARD_MAX 64
@@ -174,6 +178,8 @@ public:
   void goHome();
   void toast(const char* msg, uint16_t color = C_ACCENT);
   void requestDraw() { _dirty = true; }
+  bool largeText() const { return set.font_large == 1; }
+  void contentFont(bool enabled=true) { setContentFont(cv(), enabled && largeText()); }
   void saveSettings();
   void applySettings();
 
@@ -458,8 +464,8 @@ private:
 // Adafruit GFX default font is 7-bit ASCII only - never pass UTF-8 / fancy punctuation
 // to print()/printf or you get garbage glyphs.
 int drawRichText(GFXcanvas16& cv, int x, int y, int max_w, const char* text,
-                 uint16_t color, int text_size);   // returns height used; handles wrap + emoji
-int measureRichTextHeight(GFXcanvas16& cv, int max_w, const char* text, int text_size);
+                 uint16_t color, int text_size, bool large=false);   // returns height used; handles wrap + emoji
+int measureRichTextHeight(GFXcanvas16& cv, int max_w, const char* text, int text_size, bool large=false);
 // Copy src -> dst, keep printable ASCII (0x20-0x7E), replace others with '?', then ellipsize.
 void ellipsize(char* dst, size_t dst_sz, const char* src);
 // In-place: keep only printable ASCII; multi-byte UTF-8 -> single '?'.

@@ -338,8 +338,8 @@ void ChatScreen::openActions() {
   _act_sel = 0;
   // Base actions + optional Share channel
   DeckThread* t = cur();
-  _nactions = 3;  // Share contact, Quick messages, Jump to latest
-  if (t && t->kind == TK_CHANNEL) _nactions = 4;
+  _nactions = 4;  // Share contact, Quick messages, Jump to latest
+  if (t && t->kind == TK_CHANNEL) _nactions = 5;
 }
 
 // Action indices depend on whether Share channel is present:
@@ -363,6 +363,7 @@ void ChatScreen::runAction(int which) {
     _overlay = OV_NONE;
     return;
   }
+  if (which == (ch ? 4 : 3)) { _overlay=OV_NONE; ui.go(SCR_CHANNELS); return; }
   // Jump to latest
   _scroll = 0;
   _overlay = OV_NONE;
@@ -490,13 +491,14 @@ void ChatScreen::drawActionsMenu() {
   c.fillScreen(C_BG);
   ui.drawStatusBar("Chat actions");
 
-  const char* labels[4];
+  const char* labels[5];
   int n = 0;
   labels[n++] = "Share contact...";
   labels[n++] = "Quick messages";
   DeckThread* t = cur();
   if (t && t->kind == TK_CHANNEL) labels[n++] = "Share this channel";
   labels[n++] = "Jump to latest";
+  labels[n++] = "Manage channels...";
   _nactions = n;
 
   const int rh = ACT_RH, mw = ACT_MW, mh = n * rh + 20;
@@ -912,10 +914,10 @@ void ChatScreen::draw() {
       if (bub_w > BUB_MAX_W) bub_w = BUB_MAX_W;
 
       const int text_max_w = bub_w - 14;
-      const int text_h = measureRichTextHeight(c, text_max_w, m->text, 1);
+      const int text_h = measureRichTextHeight(c, text_max_w, m->text, 1, ui.largeText());
       const bool has_share = messageHasShare(m->text);
       // top pad 4 + text + bottom pad 4; name row + optional "tap to add" chip
-      int bub_h = text_h + 8 + (show_name ? 10 : 0) + (has_share ? 12 : 0);
+      int bub_h = text_h + 8 + (show_name ? (ui.largeText()?12:10) : 0) + (has_share ? 12 : 0);
       // Extra gap so wrapped last lines never kiss the next bubble
       if (bub_h < 18) bub_h = 18;
 
@@ -938,6 +940,7 @@ void ChatScreen::draw() {
 
       int ty = by + 4;
       if (show_name) {
+        ui.contentFont();
         c.setTextSize(1);
         c.setTextColor(nameColor(m->sender));
         c.setCursor(bx + 7, ty);
@@ -948,13 +951,14 @@ void ChatScreen::draw() {
         c.setCursor(bx + bub_w - rw - 6, ty);
         c.print(sig);
 
-        ty += 10;
+        ty += ui.largeText()?12:10;
       }
 
       // Contact shares: draw body in accent so it looks tappable
       const int used_h = drawRichText(c, bx + 7, ty, text_max_w, m->text,
                                       has_share ? C_CYAN :
-                                      (out ? C_BUB_OUT_TXT : C_FG), 1);
+                                      (out ? C_BUB_OUT_TXT : C_FG), 1, ui.largeText());
+      ui.contentFont(false);
       (void)used_h;
       if (has_share && bub_h >= 28) {
         c.setTextColor(C_ACCENT);
@@ -1059,6 +1063,7 @@ void ChatScreen::draw() {
   c.drawFastHLine(0, CHAT_TOP - 1, SCREEN_W, C_FG_FAINT);
 
   // ---- compose bar ----
+  ui.contentFont();
   c.fillRect(0, CHAT_BOT, SCREEN_W, INPUT_H, C_BG_RAISED);
   c.setTextSize(1);
 

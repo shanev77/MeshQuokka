@@ -7,7 +7,7 @@
 
 // ============================================================ Last heard
 
-#define LH_ROW_H 22
+#define LH_ROW_H (ui.largeText()?26:22)
 #define LH_TOP   (STATUS_H + 30)
 #define LH_VIS   ((SCREEN_H - LH_TOP - 14) / LH_ROW_H)
 static double distKm(double lat1, double lon1, double lat2, double lon2) {
@@ -21,7 +21,7 @@ static double distKm(double lat1, double lon1, double lat2, double lon2) {
 void LastHeardScreen::draw() {
   GFXcanvas16& c = ui.cv();
   c.fillScreen(C_BG);
-  ui.drawStatusBar("Last heard");
+  ui.drawStatusBar("Last heard"); ui.contentFont();
 
   c.setTextSize(1);
   c.setTextColor(C_FG_FAINT);
@@ -30,10 +30,12 @@ void LastHeardScreen::draw() {
     (unsigned long)ui.radioRxErrors(), ui.radioReceiving() ? "listening" : "busy / retry");
   c.setCursor(6, STATUS_H + 17);
   c.print(_traffic ? "Packet activity" : "Named adverts");
+  ui.contentFont(false);
   c.fillRoundRect(246, STATUS_H + 13, 72, 16, 3, C_ACCENT_DK);
   c.setTextColor(0xFFFF);
   c.setCursor(252, STATUS_H + 17); c.print(_traffic ? "Nodes [t]" : "Traffic[t]");
   c.setTextColor(C_FG_FAINT);
+  ui.contentFont();
   if (_traffic && ui.mesh) {
     auto* m=ui.mesh;
     c.setCursor(6, LH_TOP + 2);
@@ -46,15 +48,15 @@ void LastHeardScreen::draw() {
     c.printf("No key %lu MAC %lu dup %lu drop %lu",(unsigned long)m->channelCount(mesh::Mesh::CH_NO_KEY),(unsigned long)m->channelCount(mesh::Mesh::CH_BAD_MAC),(unsigned long)m->channelCount(mesh::Mesh::CH_DUPLICATE),(unsigned long)(m->channelCount(mesh::Mesh::CH_SHORT)+m->channelCount(mesh::Mesh::CH_BAD_TEXT)+m->channelCount(mesh::Mesh::CH_STORE_FAILED)));
     int count=m->activityCount();
     if (_trafficTop >= count) _trafficTop=count ? count-1 : 0;
-    for (int row=0;row<4 && _trafficTop+row<count;row++) {
+    for (int row=0;row<(ui.largeText()?3:4) && _trafficTop+row<count;row++) {
       const RxActivity* e=m->activityAt(_trafficTop+row);
-      int y=LH_TOP+54+row*31;
+      int y=LH_TOP+54+row*(ui.largeText()?36:31);
       c.setTextColor(C_FG); c.setCursor(6,y);
       c.printf("%lus %-11s %dB %ddBm %+.1f", (unsigned long)((millis()-e->at)/1000),e->label(),e->length,e->rssi,e->snr4/4.0f);
-      c.setTextColor(C_FG_FAINT);c.setCursor(6,y+10);
+      c.setTextColor(C_FG_FAINT);c.setCursor(6,y+(ui.largeText()?12:10));
       if (e->headerValid) c.printf("%u hops %uB/path  relay: %s",e->hops,e->width,e->relay[0]?e->relay:"--");
       else c.print("No usable packet header");
-      c.setTextColor(C_CYAN);c.setCursor(6,y+20);
+      c.setTextColor(C_CYAN);c.setCursor(6,y+(ui.largeText()?24:20));
       c.printf("%s%s",e->scoped ? "Scoped: " : "",e->outcome);
     }
     if (!count) {c.setCursor(10,LH_TOP+64);c.print("Awaiting radio packets...");}
@@ -125,7 +127,7 @@ void LastHeardScreen::draw() {
     c.fillCircle(SCREEN_W - 10, y + LH_ROW_H / 2 - 1, 3, qc);
 
     c.setTextColor(C_FG_FAINT);
-    c.setCursor(10, y + 12);
+    c.setCursor(10, y + (ui.largeText()?15:12));
     c.print(e->type == ADV_TYPE_REPEATER ? "repeater" :
             e->type == ADV_TYPE_ROOM     ? "room" : "companion");
   }
@@ -226,7 +228,7 @@ bool LastHeardScreen::touch(const TouchEvent& e) {
 void NoiseScreen::draw() {
   GFXcanvas16& c = ui.cv();
   c.fillScreen(C_BG);
-  ui.drawStatusBar("Noise floor");
+  ui.drawStatusBar("Noise floor"); ui.contentFont();
 
   const int GX = 34, GY = STATUS_H + 10, GW = SCREEN_W - GX - 8, GH = 150;
   const int DB_TOP = -60, DB_BOT = -130;   // y-axis range
@@ -320,7 +322,7 @@ void TraceScreen::rebuild() {
 void TraceScreen::draw() {
   GFXcanvas16& c = ui.cv();
   c.fillScreen(C_BG);
-  ui.drawStatusBar("Trace route");
+  ui.drawStatusBar("Trace route"); ui.contentFont();
   c.setTextSize(1);
 
   if (_picking) {

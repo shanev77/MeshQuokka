@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0_261203a - Text size and Home navigation
+
+- Saved Normal/Large screen-content font setting; Home and buttons retain normal text.
+- Taller 3-column, 4-row Home tiles, with About in the grid.
+- Discover and Heard moved into Contacts; existing Trace route action retained.
+- Manage channels available through Chat actions.
+- Contact action menu responds to touch; terminal output wraps long log lines.
+- Updated operating and technical PDF manual.
+
+
 ## 0.1.0_261201e - persistent notifications
 
 * Replaced Home NewMaps with Alerts.

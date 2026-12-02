@@ -1,6 +1,6 @@
 # 1. This version and what has been verified
 
-This manual covers MeshQuokka **0.1.0_261115c** for the **915 MHz LilyGO T-Deck Plus**, dated 14 November 2026. It describes the installed firmware, not the original MeshCore phone app or another T-Deck graphical firmware. MeshQuokka means Data Packet Radio on the MESHCORE network. The boot screen has a packet-and-radio-wave mark, the Home screen carries the MeshQuokka name, and About credits S. van Ingen. MeshCore and MeshDeck remain credited as upstream projects. Internal build environment names, BLE service/name compatibility, map directories and settings paths remain unchanged for compatibility.
+This manual covers MeshQuokka **0.1.0_261203a** for the **915 MHz LilyGO T-Deck Plus**, dated 3 December 2026. It describes the installed firmware, not the original MeshCore phone app or another T-Deck graphical firmware. MeshQuokka means Data Packet Radio on the MESHCORE network. The boot screen has a packet-and-radio-wave mark, the Home screen carries the MeshQuokka name, and About credits S. van Ingen. MeshCore and MeshDeck remain credited as upstream projects. Internal build environment names, BLE service/name compatibility, map directories and settings paths remain unchanged for compatibility.
 
 The handheld runs the mesh client locally. Its keyboard, trackball and touchscreen provide messaging and settings without a phone. Bluetooth exposes the MeshCore companion interface to the phone app. Wi-Fi supports network time and map downloads; it is not required for ordinary LoRa messaging.
 
@@ -39,7 +39,7 @@ Version e added the visible **< Back** control. Version f removed the startup GP
 2. Open Settings and set **Node name**. Set **Time zone (UTC+)** to **8** for Perth.
 3. Check the Radio screen against your local mesh. This build starts with **923.125 MHz, SF8, BW62.5, CR8** on fresh settings. All four parameters must match the people you want to reach.
 4. Open GPS and ensure Receiver says enabled if you want GPS. Position sharing is a separate setting; enable it only when wanted.
-5. Use Discover to send your advert, then watch Heard and Contacts. A nearby known working peer is the best way to test messaging.
+5. Open Contacts > Discover to send your advert, then watch Heard and Contacts. A nearby known working peer is the best way to test messaging.
 6. Connect the phone from the MeshCore app if desired. Use the PIN displayed on the T-Deck Bluetooth screen.
 
 Existing settings survive an application update, so a device already configured may not show fresh-install defaults or onboarding. Do not repeatedly change radio settings just because no peers appear immediately.
@@ -81,27 +81,26 @@ Back normally closes the current editor, picker or submenu before leaving the sc
 
 The display font is printable ASCII. Unsupported Unicode can be replaced or displayed incorrectly. Keep names concise. The keyboard fallback i/k/j/l navigation is also screen-dependent because text entry takes priority.
 
-## Home: all 15 tiles
+## Home: 12 tiles in a 3-column, 4-row grid
 
-| Tile | Purpose |
-|---|---|
-| Chat | Conversations, composing, delivery indicators and sharing actions. |
-| Contacts | Saved identities and contact actions. |
-| Discover | Send a flood advert and open Heard. This is not a Wi-Fi-style scan. |
-| Heard | Recent received stations, signal information and saving contacts. |
-| Repeaters | Repeater and room-server contacts, login and remote console. |
-| Map | Downloadable street tiles, SD cache, outline fallback and node positions. |
-| Alerts | Timestamped history of the latest 100 alerts, retained after restart. |
-| Radio | Radio profile, packet activity, memory and storage diagnostics. |
-| Trace | Trace a selected contact with a known path. |
-| GPS | Enable, link/fix diagnostics and position-sharing control. |
-| Terminal | Local command console and operational log. |
-| Bluetooth | Enable/disable, phone connection state and pairing PIN. |
-| Settings | Full configuration and maintenance actions. |
-| WiFi | Network scan, credentials, connect and remembered networks. |
-| Channels | Group channel creation, keys and management. |
+| Left | Centre | Right |
+|---|---|---|
+| Chat | Contacts | Repeaters |
+| Map | Alerts | GPS |
+| Radio | WiFi | Bluetooth |
+| Settings | Terminal | About |
 
-Home has a large blue MeshQuokka title, a smaller clock and an About touch button. The copyright (C)2026 S. van Ingen appears in About, not on Home. Press ? on Home or use Settings > About as alternatives. About credits S. van Ingen, describes this app, shows the version and acknowledges MeshCore/MeshDeck.
+The taller tiles retain the familiar coloured icons and normal-size labels. About is now a full tile on the bottom right; the small upper-right About button has been removed. Press ? on Home or use Settings > About as alternatives.
+
+Contacts contains Discover and Heard controls above its list. Discover sends a flood advert and opens Heard; it is not a Wi-Fi-style scan. Select a contact and choose Trace route for route diagnostics. These functions no longer occupy Home tiles.
+
+Channels is available through Chat's action menu > Manage channels. Continue using left/right or Tab in Chat to switch conversation tabs. Channel creation, keys and management use the existing Channels screen.
+
+## Normal and Large content text
+
+Open Settings, search for Font size and select Normal or Large using Enter or trackball left/right. The choice is saved and survives restart. Normal uses the existing font; Large has a ten-pixel cell instead of eight, preserving the six-pixel character spacing. Chat bubbles and scrolling lists allow for the taller text.
+
+Large applies to screen content such as chat messages and composition, Contacts, Alerts, Terminal, repeater console, settings values, diagnostics and About. Home text, tile icons, button labels, conversation tabs and the top status/navigation bar keep their original size. Map drawings and map controls retain their scale; node detail panels use the selected text size.
 
 Home shows time/date, node name, unread count, a battery estimate and recent mesh activity. The status bar on other screens adds G for GPS, W for Wi-Fi and B for a connected phone when applicable. Bars and indicators reflect recent/local state, not proof that a distant destination is reachable.
 
@@ -125,7 +124,7 @@ The keyboard covers the underlying screen while open; Hide reveals it for review
 
 # 5. Chat and direct messages
 
-Open a contact and choose Message to start a direct conversation. For group chat, open the desired channel from Channels. Type in the compose area and press Enter to send. Use trackball up/down to scroll messages and left/right or Tab to change conversation tabs where available. Incoming messages increment unread counts; displaying the latest messages in a thread marks it read locally.
+Open a contact and choose Message to start a direct conversation. For group chat, switch to its Chat tab, or open Chat actions > Manage channels. Type in the compose area and press Enter to send. Use trackball up/down to scroll messages and left/right or Tab to change conversation tabs where available. Incoming messages increment unread counts; displaying the latest messages in a thread marks it read locally.
 
 ## Delivery indications
 
@@ -135,7 +134,7 @@ Keep messages short. The local text buffer is 168 bytes including termination, a
 
 ## Chat actions
 
-Press **/** with an empty compose field to open Actions. The menu offers Share contact, Quick messages, Jump to latest, and Share this channel when the current thread is a channel. Sharing a channel sends a link containing the channel secret; only do this where recipients should know that secret.
+Press **/** with an empty compose field to open Actions. The menu offers Share contact, Quick messages, Jump to latest, Manage channels, and Share this channel when the current thread is a channel. Sharing a channel sends a link containing the channel secret; only do this where recipients should know that secret.
 
 The quick-message picker contains: On my way; OK; Received; Yes; No; At location; Call me; SOS - need help. Select with the trackball/Enter or use the shown number. These are ordinary text messages. **SOS - need help is not an emergency-service connection or guaranteed alert.**
 
@@ -159,6 +158,8 @@ Contacts represent saved public identities and their known routes. Type to filte
 | Reset path | Discard the learned outbound path so future protocol activity can relearn one. |
 | Share (0-hop) | Share the contact using the inherited zero-hop advert mechanism with nearby nodes. |
 | Remove | Delete the saved contact locally. It does not delete that remote node or necessarily erase its old chat history. |
+
+Use the Discover button in Contacts (or uppercase D). Heard is beside it (or uppercase H). These shortcuts are available with an empty contact list. Lowercase letters continue to filter contact names.
 
 Discover sends your advertisement using flooding, then opens Heard. Wait for peers to advertise or respond. A silent node may not appear merely because it is nearby. Repeated Discover presses use airtime and do not overcome incompatible radio settings.
 

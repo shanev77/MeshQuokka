@@ -24,7 +24,7 @@ void WifiScreen::draw() {
 
   // network picker (after a scan)
   if (_picking) {
-    ui.drawStatusBar("Choose WiFi");
+    ui.drawStatusBar("Choose WiFi");ui.contentFont();
     const int PY0 = STATUS_H + 6, PH = 20;
     const int PVIS = (SCREEN_H - PY0 - 14) / PH;
     int total = _nscan + 1;                 // row 0 = manual entry
@@ -66,6 +66,7 @@ void WifiScreen::draw() {
   c.setTextColor(ws == 2 ? C_GREEN : ws == 1 ? C_YELLOW : C_FG_DIM);
   c.print(ws == 2 ? "Connected" : ws == 1 ? "Connecting..." : "Not connected");
   c.setTextSize(1);
+  ui.contentFont();
   if (ws == 2) {
     char ip[28];
     snprintf(ip, sizeof(ip), "IP %s", WiFi.localIP().toString().c_str());
@@ -79,6 +80,7 @@ void WifiScreen::draw() {
     c.print(ui.remoteScreenURL());
   }
 
+  ui.contentFont(false);
   const char* labels[5] = { "Network (SSID)", "Password", ws == 0 ? "Connect" : "Disconnect", "Next saved network", "Forget selected network" };
   for (int i = 0; i < 5; i++) {
     int y = W_ROW_Y0 + i * W_ROW_H;

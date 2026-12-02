@@ -210,6 +210,7 @@ void ChannelsScreen::draw() {
     return;
   }
 
+  ui.contentFont();
   // ---- list ----
   int total = _n + 1;   // channels + "add" row
   if (_sel < _top) _top = _sel;
@@ -258,6 +259,7 @@ void ChannelsScreen::draw() {
     }
   }
 
+  ui.contentFont(false);
   if (_mode == MENU && _sel < _n) {
     int mw = 150, mh = N_CH_ACTIONS * 16 + 12;
     int mx = SCREEN_W - mw - 10, my = 50;

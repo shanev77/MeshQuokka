@@ -1,6 +1,6 @@
 # Compatibility and completion status
 
-Version: 0.1.0_261201e. This is a development implementation with a successful
+Version: 0.1.0_261203a. This is a development implementation with a successful
 ESP32 build, software checks and a basic device smoke test; it is **not the completed production firmware
 described in the project brief**. Hardware acceptance remains open.
 
@@ -62,3 +62,12 @@ Version i: touch keyboard added; GPS/Bluetooth status refresh each second; Repea
 Version u enables internal DIO2 RF-switch control after a manufacturer/board-source comparison. See tests/ORIGINAL_RADIO_COMPARISON_261114u.md. Runtime comparisons are needed to establish its effect on discovery.
 
 Version v disables periodic RX restarts by default and adds packet history/adverts counters to Heard. See tests/RECEIVER_ACTIVITY_261114v.md for validation and limits.
+
+## December 3 interface update
+
+Settings > Font size offers persistent Normal/Large content text (+2 px cell height).
+Home and button labels remain normal. Home is now a 3-column, 4-row grid:
+Chat / Contacts / Repeaters; Map / Alerts / GPS; Radio / WiFi / Bluetooth;
+Settings / Terminal / About. Discover and Heard are inside Contacts; Trace route
+is in each contact's action menu. Chat actions > Manage channels retains channel
+management, alongside the existing left/right conversation switching.

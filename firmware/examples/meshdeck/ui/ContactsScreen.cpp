@@ -3,9 +3,9 @@
 #include <helpers/AdvertDataHelpers.h>
 #include <string.h>
 
-#define ROW_H 24
+#define ROW_H (ui.largeText() ? 28 : 24)
 #define FILT_H    18
-#define LIST_TOP  (STATUS_H + 1 + FILT_H)
+#define LIST_TOP  (STATUS_H + 1 + FILT_H + 24)
 #define VISIBLE ((SCREEN_H - LIST_TOP) / ROW_H)
 #ifdef MESHDECK_BETA
 static const char* ACTIONS[] = {
@@ -121,6 +121,11 @@ void ContactsScreen::draw() {
   }
   c.drawFastHLine(0, LIST_TOP - 1, SCREEN_W, C_FG_FAINT);
 
+  // Discovery tools remain available even with an empty contact list.
+  c.fillRoundRect(6, LIST_TOP-23, 146, 20, 4, C_BG_RAISED);
+  c.fillRoundRect(164, LIST_TOP-23, 150, 20, 4, C_BG_RAISED);
+  c.setTextColor(C_CYAN);c.setCursor(20,LIST_TOP-17);c.print("Discover [D]");
+  c.setTextColor(C_YELLOW);c.setCursor(180,LIST_TOP-17);c.print("Heard [H]");
   if (_fn == 0) {
     c.setTextColor(C_FG_FAINT);
     c.setCursor(40, 120);
@@ -149,6 +154,7 @@ void ContactsScreen::draw() {
             ct.type == ADV_TYPE_ROOM     ? "O" :
             ct.type == ADV_TYPE_SENSOR   ? "S" : "");
 
+    ui.contentFont();
     c.setTextColor(sel ? C_FG : C_FG_DIM);
     char nm[26];
     ellipsize(nm, sizeof(nm), ct.name);
@@ -173,9 +179,10 @@ void ContactsScreen::draw() {
                (unsigned)hops, hops == 1 ? "" : "s", ago);
     }
     c.setTextColor(C_FG_FAINT);
-    c.setCursor(24, y + 13);
+    c.setCursor(24, y + (ui.largeText() ? 15 : 13));
     c.print(info);
 
+    ui.contentFont(false);
     if (ct.gps_lat || ct.gps_lon) {
       c.setTextColor(C_GREEN);
       c.setCursor(SCREEN_W - 20, y + 8);
@@ -307,6 +314,8 @@ void ContactsScreen::action(int which) {
 }
 
 bool ContactsScreen::key(uint8_t k) {
+  if (_menu < 0 && k == 'D') { ui.discover(); return true; }
+  if (_menu < 0 && k == 'H') { ui.go(SCR_LASTHEARD); return true; }
   if (_menu >= 0) {
     if (k == 0x0D) { action(_menu); return true; }
     return false;
@@ -384,9 +393,18 @@ bool ContactsScreen::nav(NavEvent e) {
 bool ContactsScreen::touch(const TouchEvent& e) {
   if (e.kind != TouchEvent::TAP) return false;
   if (_menu >= 0) {
-    _menu = -1;
+    int mx=SCREEN_W-130-14, my=60;
+    if(e.x>=mx && e.x<mx+130 && e.y>=my+8 && e.y<my+8+N_ACTIONS*18)
+      action((e.y-my-8)/18);
+    else _menu=-1;
     return true;
   }
+  if(e.y>=LIST_TOP-23 && e.y<LIST_TOP-3) {
+    if(e.x>=6 && e.x<152)ui.discover();
+    else if(e.x>=164 && e.x<314)ui.go(SCR_LASTHEARD);
+    return true;
+  }
+  if(e.y<LIST_TOP)return true;
   // idx is filtered list row, not raw contact index
   int idx = _top + (e.y - LIST_TOP) / ROW_H;
   if (idx >= 0 && idx < _fn) {

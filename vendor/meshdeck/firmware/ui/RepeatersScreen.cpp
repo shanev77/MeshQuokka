@@ -199,6 +199,7 @@ void RepeatersScreen::draw() {
     char title[40];
     snprintf(title, sizeof(title), "Login: %s", ct ? ct->name : "?");
     ui.drawStatusBar(title);
+    ui.contentFont();
 
     c.setTextColor(C_FG_DIM);
     c.setCursor(12, STATUS_H + 16);
@@ -265,12 +266,14 @@ void RepeatersScreen::draw() {
     char title[44];
     snprintf(title, sizeof(title), "%s", _sel < _n ? _names[_sel] : "?");
     ui.drawStatusBar(title);
+    ui.contentFont();
 
     ContactInfo* ct = selContact();
     bool on = ct && (ui.mesh->isLoggedInto(ct->id.pub_key) ||
                      ui.roomSessionOk(ct->id.pub_key));
     bool syncing = ct && ui.isRoomSyncing(ct->id.pub_key);
     c.setTextColor(syncing ? C_YELLOW : (on ? C_GREEN : (_awaiting_login ? C_YELLOW : C_FG_FAINT)));
+    ui.contentFont(false);
     c.setCursor(SCREEN_W - 56, 4);
     if (syncing) {
       uint32_t rem = ui.roomSyncRemainingMs(ct->id.pub_key);
@@ -285,7 +288,8 @@ void RepeatersScreen::draw() {
     // paint over the next message (GFX default wrap doesn't move our y).
     const int text_x = 4 + 11 * 6;
     const int text_max_w = SCREEN_W - text_x - 4;
-    const int line_h = 10;
+    const int line_h = ui.largeText() ? 12 : 10;
+    ui.contentFont();
     const int log_bot = SCREEN_H - 22;
     c.setTextSize(1);
     c.setTextWrap(false);
@@ -357,6 +361,7 @@ void RepeatersScreen::draw() {
   char title[40];
   snprintf(title, sizeof(title), "Repeaters & rooms (%d)", _n);
   ui.drawStatusBar(title);
+    ui.contentFont();
 
   if (_n == 0) {
     c.setTextColor(C_FG_FAINT);
@@ -379,6 +384,7 @@ void RepeatersScreen::draw() {
     // Leave room on the right for status chips (ON / AUTO / KEY)
     const int chip_w = 78;
     c.setTextColor(sel ? C_FG : C_FG_DIM);
+    ui.contentFont();
     c.setCursor(12, y + 3);
     {
       char name[22];
@@ -421,6 +427,7 @@ void RepeatersScreen::draw() {
     //   IN   = currently logged in (this boot / keep-alive)
     //   AUTO = room will re-login after reboot
     //   KEY  = password saved (one-tap); not auto for repeaters
+    ui.contentFont(false);
     int cx = SCREEN_W - 6;
     if (auto_on) {
       const char* lab = "AUTO";

@@ -158,12 +158,13 @@ static int matchEmoji(const char* p, uint8_t& kind) {
 
 // draws wrapped text with emoji support; returns pixel height used
 static int richTextInternal(GFXcanvas16* cv, int x, int y, int max_w, const char* text,
-                            uint16_t color, int ts, bool render) {
-  int cw = 6 * ts, ch = 8 * ts;
+                            uint16_t color, int ts, bool render, bool large) {
+  int cw = 6 * ts, ch = (large ? 10 : 8) * ts;
   int line_h = ch + 2;
   int cx = 0, cy = 0;
   const char* p = text;
   if (cv && render) {
+    setContentFont(*cv, large);
     cv->setTextSize(ts);
     cv->setTextColor(color);
     cv->setTextWrap(false);
@@ -209,12 +210,12 @@ static int richTextInternal(GFXcanvas16* cv, int x, int y, int max_w, const char
 }
 
 int drawRichText(GFXcanvas16& cv, int x, int y, int max_w, const char* text,
-                 uint16_t color, int ts) {
-  return richTextInternal(&cv, x, y, max_w, text, color, ts, true);
+                 uint16_t color, int ts, bool large) {
+  return richTextInternal(&cv, x, y, max_w, text, color, ts, true, large);
 }
 
-int measureRichTextHeight(GFXcanvas16& cv, int max_w, const char* text, int ts) {
-  return richTextInternal(nullptr, 0, 0, max_w, text, 0, ts, false);
+int measureRichTextHeight(GFXcanvas16& cv, int max_w, const char* text, int ts, bool large) {
+  return richTextInternal(nullptr, 0, 0, max_w, text, 0, ts, false, large);
 }
 
 // ---------------------------------------------------------------- UITask
@@ -440,6 +441,7 @@ void UITask::saveSettings() {
 }
 
 void UITask::applySettings() {
+  if(set.font_large != 1) set.font_large=0;
   if (set.brightness < 30) set.brightness = 200;   // never allow a black screen from a bad value
   // Sanitise the sleep timeout: only a known-good value is allowed, so a stray/
   // corrupt setting can never make the screen blank itself right after boot.
@@ -1722,6 +1724,7 @@ void UITask::fmtContactPath(char* out, size_t sz, const ContactInfo& ct) const {
 }
 
 void UITask::drawStatusBar(const char* title) {
+  setContentFont(cv(),false);
   GFXcanvas16& c = cv();
   c.fillRect(0, 0, SCREEN_W, STATUS_H, C_BG_ALT);
   c.drawFastHLine(0, STATUS_H, SCREEN_W, C_FG_FAINT);
@@ -2132,7 +2135,9 @@ void UITask::dispatchInput() {
 }
 
 void UITask::drawAll() {
+  setContentFont(cv(), false);
   _screens[_cur]->draw();
+  setContentFont(cv(), false);
 
   // Draw after screen overlays so the escape route remains visible everywhere.
   if (_cur != SCR_HOME) {
@@ -2161,7 +2166,8 @@ void UITask::drawAll() {
     c.drawRoundRect(x, 24, w, 22, 8, _toast_color);
     c.setTextSize(1);
     c.setTextColor(C_FG);
-    c.setCursor(x + 10, 31);
+    if(_cur != SCR_HOME) contentFont();
+    c.setCursor(x + 10, 30);
     char t[52];
     ellipsize(t, (w - 16) / 6 + 1 > 51 ? 51 : (w - 16) / 6 + 1, _toast);
     c.print(t);
@@ -3062,7 +3068,7 @@ void DiagScreen::draw() {
   _ram_head = (_ram_head + 1) % RAMN;
 
   if (_page == 1) {                              // ---- page 2: storage + graph (#3)
-    ui.drawStatusBar("Storage & Performance");
+    ui.drawStatusBar("Storage & Performance"); ui.contentFont();
     int y2 = STATUS_H + 10; char sv[48];
     c.setTextColor(C_ACCENT); c.setCursor(8, y2); c.print("Storage"); y2 += 15;
 
@@ -3106,7 +3112,7 @@ void DiagScreen::draw() {
     return;
   }
 
-  ui.drawStatusBar("Radio Diagnostics");
+  ui.drawStatusBar("Radio Diagnostics"); ui.contentFont();
   NodePrefs* p = ui.prefs;
   int y = STATUS_H + 10;
   char v[40];

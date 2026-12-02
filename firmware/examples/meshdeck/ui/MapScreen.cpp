@@ -358,7 +358,7 @@ bool MapScreen::drawNodePanel() {
   if(_selectedNode<0 && !_unlocated)return false;
   auto& c=ui.cv();c.fillScreen(C_BG);c.setTextSize(1);c.setTextColor(C_FG);
   if(_unlocated){
-    ui.drawStatusBar("Unlocated devices");int y=36,count=0;
+    ui.drawStatusBar("Unlocated devices");ui.contentFont();int y=36,count=0;
     for(int i=0;i<ui.mesh->getNumContacts();++i){ContactInfo ct;
       if(!ui.mesh->getContactByIdx(i,ct)||ct.gps_lat||ct.gps_lon)continue;
       ++count;if(count>_unlocatedTop && y<205){c.setCursor(8,y);c.print(ct.name);y+=12;}
@@ -366,7 +366,7 @@ bool MapScreen::drawNodePanel() {
     c.setCursor(8,220);c.printf("%d without location; key returns",count);return true;
   }
   ContactInfo ct;if(!ui.mesh->getContactByIdx(_selectedNode,ct)){_selectedNode=-1;return false;}
-  ui.drawStatusBar("Advertised node position");
+  ui.drawStatusBar("Advertised node position");ui.contentFont();
   c.setCursor(8,36);c.print(ct.name);c.setCursor(8,56);
   c.print(ct.type==ADV_TYPE_REPEATER?"Repeater":ct.type==ADV_TYPE_CHAT?"Client":"Other node");
   double lat=ct.gps_lat/1e6,lon=ct.gps_lon/1e6;

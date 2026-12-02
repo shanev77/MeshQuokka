@@ -6,7 +6,7 @@
 
 enum SetItem : int {
   SI_NAME = 0, SI_FREQ, SI_SF, SI_BW, SI_CR, SI_PATHMODE, SI_POWER, SI_PRESET,
-  SI_BRIGHT, SI_TIMEOUT, SI_TZ, SI_ALWAYS, SI_SOUND, SI_VOL, SI_FLIP, SI_TOUCHMAP, SI_TBSPEED, SI_ADVINT, SI_SOSEN,
+  SI_BRIGHT, SI_FONT, SI_TIMEOUT, SI_TZ, SI_ALWAYS, SI_SOUND, SI_VOL, SI_FLIP, SI_TOUCHMAP, SI_TBSPEED, SI_ADVINT, SI_SOSEN,
   SI_GPS, SI_WIFISSID, SI_WIFIPASS, SI_WIFI, SI_LOCPOL, SI_MANLAT, SI_MANLON, SI_AUTOADD,
   SI_ROOMTRIES, SI_RADIORESTORE,
   SI_ADVERT, SI_ADVERTF, SI_CLEARMSG, SI_CLEARCONTACTS, SI_DLMAP, SI_SDPREP, SI_SDMAPS, SI_ARCHIVE, SI_SDUPDATE, SI_ABOUT,
@@ -15,7 +15,7 @@ enum SetItem : int {
 
 static const char* LABELS[SI_COUNT] = {
   "Node name", "Frequency (MHz)", "Spreading factor", "Bandwidth (kHz)", "Coding rate", "Path mode (bytes/hop)", "TX power (dBm)", "Radio preset setup",
-  "Brightness", "Screen timeout (s)", "Time zone (UTC+)", "Always-on clock", "Sounds", "Volume", "Flip display", "Touch mapping", "Trackball speed", "Auto-advert (min)", "SOS beacon",
+  "Brightness", "Font size", "Screen timeout (s)", "Time zone (UTC+)", "Always-on clock", "Sounds", "Volume", "Flip display", "Touch mapping", "Trackball speed", "Auto-advert (min)", "SOS beacon",
   "GPS module", "WiFi network (SSID)", "WiFi password", "WiFi connect", "Share location in advert", "Manual latitude", "Manual longitude", "Auto-add contacts",
   "Room auto-login tries", "Restore previous radio",
   "Send advert (0-hop)", "Send advert (flood)", "Clear message history", "Delete all contacts", "Download maps (WiFi)", "Prepare SD (maps folder)", "Reload SD map packs", "Archive messages to SD", "Update firmware from SD", "About"
@@ -124,6 +124,7 @@ void SettingsScreen::draw() {
   if (_sel < _top) _top = _sel;
   if (_sel >= _top + S_VIS) _top = _sel - S_VIS + 1;
 
+  ui.contentFont();
   NodePrefs* p = ui.prefs;
   for (int fi = _top; fi < _fn && fi < _top + S_VIS; fi++) {
     int i = _fmap[fi];
@@ -143,6 +144,7 @@ void SettingsScreen::draw() {
       case SI_CR:      snprintf(v, sizeof(v), "%d", p->cr); break;
       case SI_PATHMODE: snprintf(v, sizeof(v), "%d", p->path_hash_mode + 1); break;
       case SI_POWER:   snprintf(v, sizeof(v), "%d", p->tx_power_dbm); break;
+      case SI_FONT: strcpy(v, ui.largeText() ? "Large" : "Normal"); break;
       case SI_BRIGHT:  snprintf(v, sizeof(v), "%d%%", ui.set.brightness * 100 / 255); break;
       case SI_TIMEOUT: if (ui.set.timeout_s) snprintf(v, sizeof(v), "%d", ui.set.timeout_s); else strcpy(v, "never"); break;
       case SI_TZ:      snprintf(v, sizeof(v), "%+d", ui.set.tz_offset); break;
@@ -242,6 +244,7 @@ void SettingsScreen::adjust(int dir) {
       radio = true;
       break;
     }
+    case SI_FONT: ui.set.font_large = !ui.largeText(); break;
     case SI_BRIGHT: {
       int b = ui.set.brightness + dir * 25;
       ui.set.brightness = constrain(b, 30, 255);

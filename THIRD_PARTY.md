@@ -21,3 +21,6 @@ their separate ODbL obligations still apply when users obtain such maps.
 
 Root LICENSE applies to enhanced contributions credited to S. van Ingen.
 Original component copyright and licence notices remain in their source trees.
+
+The enlarged MeshQuokka content font derives from the Adafruit GFX classic font.
+Copyright (c) 2012 Adafruit Industries. BSD licence: docs/Adafruit-GFX-LICENSE.txt.

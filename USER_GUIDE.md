@@ -1,6 +1,6 @@
 # MeshQuokka quick start
 
-Version 0.1.0_261201e - LilyGO T-Deck Plus 915 MHz.
+Version 0.1.0_261203a - LilyGO T-Deck Plus 915 MHz.
 
 The complete current operating and technical reference is
 [the PDF manual](docs/MeshQuokka-User-Manual.pdf), with editable source in
@@ -33,3 +33,12 @@ from outstanding interoperability and endurance tests.
 ## Alerts
 
 The Home Alerts button (coloured A) replaces NewMaps. Open it to browse the latest 100 timestamped notifications, select full details, or clear the history with confirmation. Saved history survives restart. See chapter 18 of the PDF manual. Regular street maps remain under Map.
+
+## December 3 interface update
+
+Settings > Font size offers persistent Normal/Large content text (+2 px cell height).
+Home and button labels remain normal. Home is now a 3-column, 4-row grid:
+Chat / Contacts / Repeaters; Map / Alerts / GPS; Radio / WiFi / Bluetooth;
+Settings / Terminal / About. Discover and Heard are inside Contacts; Trace route
+is in each contact's action menu. Chat actions > Manage channels retains channel
+management, alongside the existing left/right conversation switching.
