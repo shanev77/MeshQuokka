@@ -116,5 +116,8 @@ Version x adds a discovery ding for new nodes, including while the screen sleeps
 
 Home > Alerts replaces NewMaps with the latest 100 timestamped alerts, persistent across restarts. Scroll, open full details or clear the list. Regular Map, messaging, radio, GPS and existing sound preferences retain their behaviour. See docs/RELEASE-NOTES-0.1.0_261201e.md.
 
-
+MY HOMEPAGE
 https://www.shanescorner.au/
+
+MESHQUOKKA PAGE
+https://www.shanescorner.au/meshquokka.html
